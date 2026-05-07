@@ -1,0 +1,23 @@
+name: 빅뉴스 즉시 알림
+on:
+  schedule:
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+jobs:
+  check-bignews:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 패키지 설치
+        run: |
+          pip install playwright anthropic requests
+          playwright install chromium
+          playwright install-deps chromium
+      - name: 빅뉴스 체크
+        run: python news_monitor.py bignews
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          CLAUDE_API_KEY: ${{ secrets.CLAUDE_API_KEY }}
