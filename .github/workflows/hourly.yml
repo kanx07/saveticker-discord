@@ -1,0 +1,23 @@
+name: 정기 뉴스 요약
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+jobs:
+  hourly-summary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 패키지 설치
+        run: |
+          pip install playwright anthropic requests
+          playwright install chromium
+          playwright install-deps chromium
+      - name: 뉴스 요약 발송
+        run: python news_monitor.py hourly
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          CLAUDE_API_KEY: ${{ secrets.CLAUDE_API_KEY }}
